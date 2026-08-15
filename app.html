@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translator with Local Whisper & Edge TTS</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 2rem; background: #f9fafb; color: #1f2937; }
+        h1 { text-align: center; color: #111827; }
+        .container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; font-weight: bold; margin-bottom: 0.5rem; }
+        select, textarea { width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+        .row { display: flex; gap: 1rem; }
+        .col { flex: 1; }
+        .btn { background: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; font-size: 1rem; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: background 0.2s; }
+        .btn:hover { background: #1d4ed8; }
+        .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .btn-record { background: #ef4444; margin-top: 0.5rem; width: auto; display: inline-block; }
+        .btn-record:hover { background: #b91c1c; }
+        .btn-record.recording { animation: pulse 1.5s infinite; background: #dc2626; }
+        .btn-tts { background: #10b981; padding: 0.4rem 0.8rem; font-size: 0.85rem; width: auto; display: inline-block; margin-bottom: 0.5rem; border: none; color: white; border-radius: 4px; cursor: pointer;}
+        .btn-tts:hover { background: #059669; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        #result-container { margin-top: 2rem; display: none; }
+        .output-box { background: #f3f4f6; padding: 1rem; border-radius: 4px; border: 1px solid #e5e7eb; white-space: pre-wrap; min-height: 60px; margin-bottom: 1rem; line-height: 1.6; }
+        .meta-info { font-size: 0.85rem; color: #6b7280; text-align: center; margin-top: 2rem; }
+        
+        /* Highlight specific word in blue */
+        .highlight-word {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border-radius: 3px;
+            padding: 2px 4px;
+            transition: background-color 0.1s ease;
+        }
+    </style>
+</head>
+<body>
+    <h1>Local STT & TTS Translator</h1>
+    <div class="container">
+        <form id="translation-form">
+            <div class="row form-group">
+                <div class="col">
+                    <label for="source_lang">Source Language</label>
+                    <select id="source_lang" required>
+                        {% for code, name in languages.items() %}
+                            <option value="{{ code }}">{{ name }} ({{ code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col">
+                    <label for="target_lang">Target Language</label>
+                    <select id="target_lang" required>
+                        {% for code, name in languages.items() %}
+                            <option value="{{ code }}" {% if code == 'hi' %}selected{% endif %}>{{ name }} ({{ code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="text">Text to Translate</label>
+                <textarea id="text" rows="4" placeholder="Enter text or use the record button below..." required></textarea>
+                <button type="button" id="record-btn" class="btn-record btn">🎙️ Record Voice</button>
+                <button type="button" id="speak-source-btn" class="btn-tts" style="margin-left: 0.5rem;">🔊 Speak Original</button>
+                <span id="record-status" style="margin-left: 10px; font-size: 0.9rem; color: #6b7280;"></span>
+                
+                <div id="source-display-box" class="output-box" style="display: none; margin-top: 0.5rem;"></div>
+            </div>
+            
+            <button type="submit" id="submit-btn" class="btn">Translate via Ollama</button>
+        </form>
+
+        <div id="result-container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label>Translation Result:</label>
+                <button type="button" id="speak-target-btn" class="btn-tts">🔊 Speak Translation</button>
+            </div>
+            <div id="translation-output" class="output-box"></div>
+            
+            <label>IPA Pronunciation:</label>
+            <div id="ipa-output" class="output-box"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentSourceText = "";
+        let currentTargetText = "";
+        let currentAudio = null;
+
+        // --- Translation Engine ---
+        document.getElementById('translation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submit-btn');
+            const resultContainer = document.getElementById('result-container');
+            const translationOutput = document.getElementById('translation-output');
+            const ipaOutput = document.getElementById('ipa-output');
+            
+            btn.disabled = true;
+            btn.innerText = 'Translating...';
+            resultContainer.style.display = 'block';
+            translationOutput.innerText = 'Generating translation...';
+            ipaOutput.innerText = 'Pending translation...';
+
+            currentSourceText = document.getElementById('text').value;
+
+            try {
+                const response = await fetch('/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        source_code: document.getElementById('source_lang').value,
+                        target_code: document.getElementById('target_lang').value,
+                        text: currentSourceText
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentTargetText = data.translation;
+                    translationOutput.innerText = currentTargetText;
+                    ipaOutput.innerText = data.ipa;
+                } else {
+                    translationOutput.innerText = 'Error: ' + data.error;
+                    ipaOutput.innerText = '';
+                }
+            } catch (error) {
+                translationOutput.innerText = 'Network error occurred.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Translate via Ollama';
+            }
+        });
+
+        // --- Text-to-Speech Engine with Word Highlighting ---
+        async function playTTSAndHighlight(containerElement, text, langCode) {
+            if (!text) return;
+            
+            // Stop any currently playing audio
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+
+            containerElement.style.opacity = "0.5";
+
+            try {
+                const response = await fetch('/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text, lang: langCode })
+                });
+                const data = await response.json();
+                
+                if (data.error) throw new Error(data.error);
+
+                // Wrap words in spans based on Unicode letters/marks (Supports English, Spanish, Marathi, Hindi)
+                let currentIndex = 0;
+                const spannedHtml = text.replace(/([\\p{L}\\p{M}\\p{N}]+)/gu, (match) => {
+                    const id = `word-${currentIndex++}`;
+                    return `<span id="${id}" class="tts-word">${match}</span>`;
+                });
+                
+                containerElement.innerHTML = spannedHtml;
+                containerElement.style.opacity = "1";
+
+                currentAudio = new Audio("data:audio/mp3;base64," + data.audio_base64);
+                const spans = containerElement.querySelectorAll('.tts-word');
+                
+                // Highlight words dynamically using exact Edge-TTS timestamps
+                currentAudio.ontimeupdate = () => {
+                    const currentTime = currentAudio.currentTime;
+                    data.timings.forEach((t, i) => {
+                        const span = spans[i];
+                        if (!span) return;
+                        if (currentTime >= t.offset && currentTime <= (t.offset + t.duration)) {
+                            span.classList.add('highlight-word');
+                        } else {
+                            span.classList.remove('highlight-word');
+                        }
+                    });
+                };
+                
+                currentAudio.onended = () => {
+                    spans.forEach(s => s.classList.remove('highlight-word'));
+                };
+
+                await currentAudio.play();
+            } catch (err) {
+                console.error(err);
+                containerElement.style.opacity = "1";
+                alert("TTS playback failed. Ensure you have an internet connection for edge-tts.");
+            }
+        }
+
+        // Trigger TTS
+        document.getElementById('speak-source-btn').addEventListener('click', () => {
+            const text = document.getElementById('text').value;
+            const langCode = document.getElementById('source_lang').value;
+            const displayBox = document.getElementById('source-display-box');
+            displayBox.style.display = 'block';
+            playTTSAndHighlight(displayBox, text, langCode);
+        });
+
+        document.getElementById('speak-target-btn').addEventListener('click', () => {
+            const langCode = document.getElementById('target_lang').value;
+            const outputBox = document.getElementById('translation-output');
+            playTTSAndHighlight(outputBox, currentTargetText, langCode);
+        });
+
+        // --- Local Whisper Speech-to-Text ---
+        let mediaRecorder;
+        let audioChunks = [];
+        const recordBtn = document.getElementById('record-btn');
+        const recordStatus = document.getElementById('record-status');
+        const textArea = document.getElementById('text');
+
+        recordBtn.addEventListener('click', async () => {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                recordBtn.innerText = '🎙️ Record Voice';
+                recordBtn.classList.remove('recording');
+                recordStatus.innerText = 'Transcribing locally with Whisper...';
+            } else {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const formData = new FormData();
+                        formData.append('audio', audioBlob, 'recording.webm');
+
+                        try {
+                            const response = await fetch('/transcribe', {
+                                method: 'POST',
+                                body: formData
+                            });
+                            const data = await response.json();
+                            if (response.ok) {
+                                textArea.value = data.text;
+                                recordStatus.innerText = 'Transcription complete.';
+                            } else {
+                                recordStatus.innerText = 'Error: ' + data.error;
+                            }
+                        } catch (err) {
+                            recordStatus.innerText = 'Failed to transcribe.';
+                        }
+                    };
+
+                    mediaRecorder.start();
+                    recordBtn.innerText = '⏹️ Stop Recording';
+                    recordBtn.classList.add('recording');
+                    recordStatus.innerText = 'Recording...';
+                } catch (err) {
+                    alert('Microphone access denied.');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
