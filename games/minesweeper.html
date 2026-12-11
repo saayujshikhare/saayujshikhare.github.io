@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minesweeper – Free Browser Games</title>
+<meta name="description" content="Play Minesweeper in your browser. Open all safe squares and mark the ten mines with a right click.">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="ghead">
+  <a class="back" href="../index.html">← All games</a> · <a class="back" href="minesweeper-guide.html">How to play</a>
+  <h1>Minesweeper</h1>
+  <p class="hint">Left click opens a square. Right click, or a long press on a phone, puts a flag on a square. Ten mines hide in a 9 × 9 field. The first click is always safe, so start in the middle.</p>
+</header>
+<main class="stage">
+  <div class="hud"><span>Mines left <b id="left">10</b></span><span>Time <b id="time">0</b>s</span></div>
+  <div id="mine" aria-label="Minesweeper board"></div>
+  <div class="row"><button class="primary" id="restart">New game</button></div>
+  <p class="msg" id="msg">Click a square to start the timer.</p>
+</main>
+<script>
+(function () {
+  var SIZE = 9, MINES = 10;
+  var wrap = document.getElementById('mine');
+  var elLeft = document.getElementById('left'), elTime = document.getElementById('time');
+  var elMsg = document.getElementById('msg');
+  var cells, mineAt, open, flag, started, over, opened, timer, seconds;
+
+  function idx(r, c) { return r * SIZE + c; }
+
+  function build() {
+    wrap.innerHTML = '';
+    cells = [];
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        let b = document.createElement('button');
+        b.setAttribute('aria-label', 'Row ' + (r + 1) + ' column ' + (c + 1));
+        b.dataset.r = r; b.dataset.c = c;
+        let pressTimer = null, longFired = false;
+        b.addEventListener('click', onClick);
+        b.addEventListener('contextmenu', onFlag);
+        b.addEventListener('touchstart', function () {
+          longFired = false;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(function () { longFired = true; toggleFlag(b); }, 450);
+        }, { passive: true });
+        b.addEventListener('touchend', function (e) {
+          clearTimeout(pressTimer);
+          if (longFired) { e.preventDefault(); longFired = false; }
+        }, { passive: false });
+        wrap.appendChild(b);
+        cells.push(b);
+      }
+    }
+  }
+
+  function placeMines(safeR, safeC) {
+    mineAt = {};
+    var placed = 0;
+    while (placed < MINES) {
+      var r = Math.floor(Math.random() * SIZE), c = Math.floor(Math.random() * SIZE);
+      if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+      if (mineAt[r + ',' + c]) continue;
+      mineAt[r + ',' + c] = true;
+      placed++;
+    }
+  }
+
+  function count(r, c) {
+    var n = 0;
+    for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      if (mineAt[(r + dr) + ',' + (c + dc)]) n++;
+    }
+    return n;
+  }
+
+  function startTimer() {
+    if (timer) return;
+    timer = setInterval(function () {
+      seconds++;
+      elTime.textContent = seconds;
+    }, 1000);
+  }
+
+  function reveal(r, c) {
+    var k = r + ',' + c;
+    if (r < 0 || c < 0 || r >= SIZE || c >= SIZE || open[k] || flag[k]) return;
+    open[k] = true;
+    var b = cells[idx(r, c)];
+    b.classList.add('open');
+    var n = count(r, c);
+    if (n) {
+      b.textContent = n;
+      b.className = 'open n' + (n > 4 ? '5plus' : n);
+      if (n > 4) b.classList.add('n5plus');
+    } else {
+      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) reveal(r + dr, c + dc);
+    }
+    opened++;
+  }
+
+  function onClick(e) {
+    if (over) return;
+    var r = +e.currentTarget.dataset.r, c = +e.currentTarget.dataset.c;
+    var k = r + ',' + c;
+    if (flag[k] || open[k]) return;
+
+    if (!started) {
+      started = true;
+      placeMines(r, c);
+      startTimer();
+      elMsg.textContent = 'Go.';
+    }
+
+    if (mineAt[k]) {
+      cells[idx(r, c)].classList.add('boom');
+      cells[idx(r, c)].textContent = '✱';
+      lose();
+      return;
+    }
+
+    reveal(r, c);
+    checkWin();
+  }
+
+  function toggleFlag(el) {
+    if (over) return;
+    var r = +el.dataset.r, c = +el.dataset.c;
+    var k = r + ',' + c;
+    if (open[k]) return;
+    flag[k] = !flag[k];
+    el.classList.toggle('flag', !!flag[k]);
+    el.textContent = flag[k] ? '⛿' : '';
+    elLeft.textContent = MINES - Object.keys(flag).filter(function (x) { return flag[x]; }).length;
+  }
+
+  function onFlag(e) {
+    e.preventDefault();
+    toggleFlag(e.currentTarget);
+  }
+
+  function lose() {
+    over = true;
+    clearInterval(timer); timer = null;
+    Object.keys(mineAt).forEach(function (k) {
+      var parts = k.split(',');
+      revealSafe(+parts[0], +parts[1]);
+    });
+    elMsg.className = 'msg bad';
+    elMsg.textContent = 'Boom. Press New game to try again.';
+  }
+
+  function revealSafe(r, c) {
+    var b = cells[idx(r, c)];
+    if (b.classList.contains('open')) return;
+    b.classList.add('open');
+    b.textContent = '✱';
+  }
+
+  function checkWin() {
+    if (opened === SIZE * SIZE - MINES) {
+      over = true;
+      clearInterval(timer); timer = null;
+      elMsg.className = 'msg';
+      elMsg.textContent = 'You cleared the field in ' + seconds + ' seconds.';
+    }
+  }
+
+  function reset() {
+    clearInterval(timer); timer = null;
+    open = {}; flag = {}; started = false; over = false; opened = 0; seconds = 0;
+    elLeft.textContent = MINES;
+    elTime.textContent = '0';
+    elMsg.className = 'msg';
+    elMsg.textContent = 'Click a square to start the timer.';
+    build();
+  }
+
+  document.getElementById('restart').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnel Bird – Free Browser Games</title>
+<meta name="description" content="Play Tunnel Bird in your browser. Tap, click or press space to fly through the gaps.">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="ghead">
+  <a class="back" href="../index.html">← All games</a> · <a class="back" href="bird-guide.html">How to play</a>
+  <h1>Tunnel Bird</h1>
+  <p class="hint">Press space, click, or tap to fly up. Pass the walls. One hit and the run ends.</p>
+</header>
+<main class="stage">
+  <div class="hud"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div>
+  <canvas id="c" width="400" height="500" aria-label="Tunnel bird game"></canvas>
+  <div class="row"><button class="primary" id="start">Start</button></div>
+  <p class="msg" id="msg">Press Start or space.</p>
+</main>
+<script>
+(function () {
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var elScore = document.getElementById('score'), elBest = document.getElementById('best');
+  var elMsg = document.getElementById('msg');
+  var bird, walls, score, best = 0, running = false, over = false, raf = null;
+
+  try { best = parseInt(localStorage.getItem('birdBest') || '0', 10) || 0; } catch (e) {}
+  elBest.textContent = best;
+
+  var GAP = 150, SPEED = 2.3, GRAV = 0.42, FLAP = -7.2, WALL_W = 62, SPACING = 210;
+
+  function reset() {
+    bird = { x: 96, y: H / 2, vy: 0, r: 12 };
+    walls = [];
+    score = 0; over = false;
+    elScore.textContent = '0';
+    elMsg.className = 'msg'; elMsg.textContent = 'Tap or press space to fly.';
+    for (var i = 0; i < 3; i++) addWall(W + 140 + i * SPACING);
+    if (!raf) loop();
+  }
+
+  function addWall(x) {
+    walls.push({ x: x, gapY: 90 + Math.random() * (H - GAP - 180), scored: false });
+  }
+
+  function flap() {
+    if (over) { reset(); running = true; elMsg.textContent = 'Go.'; return; }
+    running = true;
+    bird.vy = FLAP;
+    elMsg.textContent = 'Go.';
+  }
+
+  function step() {
+    if (!running) return;
+    bird.vy += GRAV;
+    bird.y += bird.vy;
+
+    if (bird.y < bird.r) { bird.y = bird.r; bird.vy = 0; }
+    if (bird.y > H - 20) { die(); return; }
+
+    walls.forEach(function (w) { w.x -= SPEED; });
+    while (walls.length && walls[0].x < -WALL_W) walls.shift();
+    var last = walls[walls.length - 1];
+    if (last && last.x < W - SPACING) addWall(W);
+
+    for (var i = 0; i < walls.length; i++) {
+      var w = walls[i];
+      var hitX = bird.x + bird.r > w.x && bird.x - bird.r < w.x + WALL_W;
+      var inGap = bird.y - bird.r > w.gapY && bird.y + bird.r < w.gapY + GAP;
+      if (hitX && !inGap) { die(); return; }
+      if (!w.scored && w.x + WALL_W < bird.x - bird.r) {
+        w.scored = true;
+        score++;
+        elScore.textContent = score;
+      }
+    }
+  }
+
+  function die() {
+    running = false; over = true;
+    elMsg.className = 'msg bad';
+    elMsg.textContent = 'Hit. Score ' + score + '. Press space to try again.';
+    if (score > best) {
+      best = score; elBest.textContent = best;
+      try { localStorage.setItem('birdBest', String(best)); } catch (e) {}
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#12151a';
+    ctx.fillRect(0, 0, W, H);
+    walls.forEach(function (w) {
+      ctx.fillStyle = '#2b3f66';
+      ctx.fillRect(w.x, 0, WALL_W, w.gapY);
+      ctx.fillRect(w.x, w.gapY + GAP, WALL_W, H - w.gapY - GAP);
+      ctx.fillStyle = '#3d5a8c';
+      ctx.fillRect(w.x, w.gapY - 8, WALL_W, 8);
+      ctx.fillRect(w.x, w.gapY + GAP, WALL_W, 8);
+    });
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0e1013';
+    ctx.beginPath();
+    ctx.arc(bird.x + 5, bird.y - 4, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function loop() {
+    step();
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') {
+      e.preventDefault();
+      flap();
+    }
+  });
+  cv.addEventListener('mousedown', flap);
+  cv.addEventListener('touchstart', function (e) { e.preventDefault(); flap(); }, { passive: false });
+
+  document.getElementById('start').addEventListener('click', function () {
+    reset();
+    running = true;
+    elMsg.textContent = 'Go.';
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

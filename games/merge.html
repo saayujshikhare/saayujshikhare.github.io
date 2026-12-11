@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge Tiles – Free Browser Games</title>
+<meta name="description" content="Play Merge Tiles, a 2048-style puzzle, in your browser. Slide tiles with the arrow keys or a swipe.">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="ghead">
+  <a class="back" href="../index.html">← All games</a> · <a class="back" href="merge-guide.html">How to play</a>
+  <h1>Merge Tiles</h1>
+  <p class="hint">Slide all tiles with the arrow keys, or swipe on a phone. Two equal tiles join into one. Reach 2048.</p>
+</header>
+<main class="stage">
+  <div class="hud"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div>
+  <div id="board" aria-label="2048 style board"></div>
+  <div class="row"><button class="primary" id="restart">New game</button></div>
+  <p class="msg" id="msg">Use the arrow keys to start.</p>
+</main>
+<script>
+(function () {
+  var board = document.getElementById('board');
+  var elScore = document.getElementById('score'), elBest = document.getElementById('best');
+  var elMsg = document.getElementById('msg');
+  var grid, score, best = 0, dead = false;
+
+  try { best = parseInt(localStorage.getItem('mergeBest') || '0', 10) || 0; } catch (e) {}
+  elBest.textContent = best;
+
+  function empty() {
+    var out = [];
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) if (!grid[r][c]) out.push([r, c]);
+    return out;
+  }
+
+  function addTile() {
+    var cells = empty();
+    if (!cells.length) return;
+    var pick = cells[Math.floor(Math.random() * cells.length)];
+    grid[pick[0]][pick[1]] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function render() {
+    board.innerHTML = '';
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        var v = grid[r][c];
+        var d = document.createElement('div');
+        d.textContent = v ? v : '';
+        if (v) d.className = 'v' + (v > 2048 ? 2048 : v);
+        board.appendChild(d);
+      }
+    }
+  }
+
+  function saveBest() {
+    if (score > best) {
+      best = score;
+      elBest.textContent = best;
+      try { localStorage.setItem('mergeBest', String(best)); } catch (e) {}
+    }
+  }
+
+  function reset() {
+    saveBest();
+    grid = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+    score = 0; dead = false;
+    elScore.textContent = '0';
+    elMsg.className = 'msg'; elMsg.textContent = 'Use the arrow keys.';
+    addTile(); addTile();
+    render();
+  }
+
+  function compress(line) {
+    var vals = line.filter(function (v) { return v; });
+    var out = [], gained = 0;
+    for (var i = 0; i < vals.length; i++) {
+      if (vals[i] === vals[i + 1]) {
+        out.push(vals[i] * 2); gained += vals[i] * 2; i++;
+      } else out.push(vals[i]);
+    }
+    while (out.length < 4) out.push(0);
+    return { out: out, gained: gained };
+  }
+
+  function move(dir) {
+    if (dead) return;
+    var moved = false, gained = 0;
+    for (var i = 0; i < 4; i++) {
+      var line;
+      if (dir === 'left') line = [grid[i][0], grid[i][1], grid[i][2], grid[i][3]];
+      else if (dir === 'right') line = [grid[i][3], grid[i][2], grid[i][1], grid[i][0]];
+      else if (dir === 'up') line = [grid[0][i], grid[1][i], grid[2][i], grid[3][i]];
+      else line = [grid[3][i], grid[2][i], grid[1][i], grid[0][i]];
+
+      var res = compress(line);
+      gained += res.gained;
+      var o = res.out;
+      if (dir === 'left') { for (var c = 0; c < 4; c++) { if (grid[i][c] !== o[c]) moved = true; grid[i][c] = o[c]; } }
+      else if (dir === 'right') { for (var c2 = 0; c2 < 4; c2++) { if (grid[i][3 - c2] !== o[c2]) moved = true; grid[i][3 - c2] = o[c2]; } }
+      else if (dir === 'up') { for (var r = 0; r < 4; r++) { if (grid[r][i] !== o[r]) moved = true; grid[r][i] = o[r]; } }
+      else { for (var r2 = 0; r2 < 4; r2++) { if (grid[3 - r2][i] !== o[r2]) moved = true; grid[3 - r2][i] = o[r2]; } }
+    }
+
+    if (!moved) return;
+    score += gained;
+    elScore.textContent = score;
+    addTile();
+    render();
+
+    var has2048 = grid.some(function (row) { return row.some(function (v) { return v >= 2048; }); });
+    if (has2048) {
+      elMsg.className = 'msg';
+      elMsg.textContent = 'You made 2048. Keep going.';
+    }
+    if (!possible()) {
+      dead = true;
+      saveBest();
+      elMsg.className = 'msg bad';
+      elMsg.textContent = 'No moves left. Score ' + score + '. Press New game.';
+    }
+  }
+
+  function possible() {
+    if (empty().length) return true;
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+      if (c < 3 && grid[r][c] === grid[r][c + 1]) return true;
+      if (r < 3 && grid[r][c] === grid[r + 1][c]) return true;
+    }
+    return false;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    if (map[e.key]) { e.preventDefault(); move(map[e.key]); }
+  });
+
+  var sx = 0, sy = 0;
+  document.addEventListener('touchstart', function (e) {
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  }, { passive: true });
+
+  document.getElementById('restart').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

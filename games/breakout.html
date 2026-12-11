@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick Breaker – Free Browser Games</title>
+<meta name="description" content="Play Brick Breaker in your browser. Move the paddle with the mouse or arrow keys. Free, no download.">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="ghead">
+  <a class="back" href="../index.html">← All games</a> · <a class="back" href="breakout-guide.html">How to play</a>
+  <h1>Brick Breaker</h1>
+  <p class="hint">Move the paddle with the mouse, a finger, or the left and right arrow keys. Clear all bricks.</p>
+</header>
+<main class="stage">
+  <div class="hud"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span></div>
+  <canvas id="c" width="480" height="380" aria-label="Brick breaker board"></canvas>
+  <div class="row"><button class="primary" id="start">New game</button></div>
+  <p class="msg" id="msg">Press New game to start.</p>
+</main>
+<script>
+(function () {
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var elScore = document.getElementById('score'), elLives = document.getElementById('lives');
+  var elMsg = document.getElementById('msg');
+  var COLS = 8, ROWS = 5, PAD = 6, TOP = 40;
+  var BW = (W - 32) / COLS, BH = 18;
+  var paddle, ball, bricks, score, lives, running = false, raf = null;
+
+  function newBricks() {
+    bricks = [];
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        bricks.push({ x: 16 + c * BW, y: TOP + r * (BH + PAD), w: BW - PAD, h: BH, alive: true, hue: 200 + r * 22 });
+      }
+    }
+  }
+
+  function reset() {
+    paddle = { w: 84, h: 11, x: W / 2 - 42, y: H - 26 };
+    ball = { x: W / 2, y: H - 50, r: 6, vx: 3.2, vy: -3.6 };
+    score = 0; lives = 3; running = true;
+    elScore.textContent = '0'; elLives.textContent = '3';
+    elMsg.className = 'msg'; elMsg.textContent = 'Go.';
+    newBricks();
+    if (!raf) loop();
+  }
+
+  function draw() {
+    ctx.fillStyle = '#12151a';
+    ctx.fillRect(0, 0, W, H);
+    bricks.forEach(function (b) {
+      if (!b.alive) return;
+      ctx.fillStyle = 'hsl(' + b.hue + ', 55%, 55%)';
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+    });
+    ctx.fillStyle = '#5b8cff';
+    ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+    ctx.fillStyle = '#e8eaed';
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function end(text, bad) {
+    running = false;
+    elMsg.className = bad ? 'msg bad' : 'msg';
+    elMsg.textContent = text;
+  }
+
+  function step() {
+    if (!running) return;
+    ball.x += ball.vx; ball.y += ball.vy;
+
+    if (ball.x < ball.r) { ball.x = ball.r; ball.vx *= -1; }
+    if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx *= -1; }
+    if (ball.y < ball.r) { ball.y = ball.r; ball.vy *= -1; }
+
+    if (ball.y > H - ball.r) {
+      lives--;
+      elLives.textContent = lives;
+      if (lives <= 0) { end('Game over. Score ' + score + '.', true); return; }
+      paddle.x = W / 2 - 42;
+      ball.x = W / 2; ball.y = H - 50; ball.vx = 3.2 * (Math.random() < 0.5 ? 1 : -1); ball.vy = -3.6;
+      elMsg.textContent = lives === 1 ? 'One life left.' : lives + ' lives left.';
+      return;
+    }
+
+    var hitPaddle = ball.y + ball.r > paddle.y && ball.y + ball.r < paddle.y + paddle.h + 8 &&
+      ball.x > paddle.x - ball.r && ball.x < paddle.x + paddle.w + ball.r && ball.vy > 0;
+    if (hitPaddle) {
+      ball.y = paddle.y - ball.r;
+      ball.vy = -Math.abs(ball.vy);
+      var offset = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+      ball.vx = offset * 4.6;
+    }
+
+    for (var i = 0; i < bricks.length; i++) {
+      var b = bricks[i];
+      if (!b.alive) continue;
+      if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+        b.alive = false;
+        score += 10;
+        elScore.textContent = score;
+        var fromSide = (ball.x < b.x || ball.x > b.x + b.w);
+        if (fromSide) ball.vx *= -1; else ball.vy *= -1;
+        break;
+      }
+    }
+
+    if (!bricks.some(function (b) { return b.alive; })) {
+      end('You cleared all bricks. Score ' + score + '.', false);
+    }
+  }
+
+  function loop() {
+    step();
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function movePaddle(clientX) {
+    var rect = cv.getBoundingClientRect();
+    var x = (clientX - rect.left) * (W / rect.width);
+    paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w / 2));
+  }
+
+  cv.addEventListener('mousemove', function (e) { if (running) movePaddle(e.clientX); });
+  cv.addEventListener('touchmove', function (e) { if (running) { movePaddle(e.touches[0].clientX); e.preventDefault(); } }, { passive: false });
+
+  var left = false, right = false;
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { left = true; e.preventDefault(); }
+    if (e.key === 'ArrowRight') { right = true; e.preventDefault(); }
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.key === 'ArrowLeft') left = false;
+    if (e.key === 'ArrowRight') right = false;
+  });
+  setInterval(function () {
+    if (!running || !paddle) return;
+    var dx = (right ? 6 : 0) - (left ? 6 : 0);
+    paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x + dx));
+  }, 16);
+
+  document.getElementById('start').addEventListener('click', reset);
+  reset();
+  running = false;
+  elMsg.textContent = 'Press New game to start.';
+})();
+</script>
+</body>
+</html>

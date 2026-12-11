@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-Toe – Free Browser Games</title>
+<meta name="description" content="Play Tic-Tac-Toe against the computer. You are X and you move first. Free, no download.">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="ghead">
+  <a class="back" href="../index.html">← All games</a> · <a class="back" href="tictactoe-guide.html">How to play</a>
+  <h1>Tic-Tac-Toe</h1>
+  <p class="hint">You are X and you go first. The computer plays O. Get three in a row. It checks every possible game, so a draw is the best result.</p>
+</header>
+<main class="stage">
+  <div class="hud"><span>Wins <b id="wins">0</b></span><span>Losses <b id="losses">0</b></span><span>Draws <b id="draws">0</b></span></div>
+  <div id="ttt" aria-label="Tic tac toe board"></div>
+  <div class="row"><button class="primary" id="restart">New game</button></div>
+  <p class="msg" id="msg">Your move: X.</p>
+</main>
+<script>
+(function () {
+  var wrap = document.getElementById('ttt');
+  var elMsg = document.getElementById('msg');
+  var elWins = document.getElementById('wins'), elLosses = document.getElementById('losses'), elDraws = document.getElementById('draws');
+  var board, cells, over, wins = 0, losses = 0, draws = 0, lock = false;
+
+  var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+  function result(b) {
+    for (var i = 0; i < LINES.length; i++) {
+      var l = LINES[i];
+      if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return b[l[0]];
+    }
+    return b.indexOf('') === -1 ? 'draw' : null;
+  }
+
+  function search(b, player) {
+    var r = result(b);
+    if (r === 'O') return { score: 1, move: -1 };
+    if (r === 'X') return { score: -1, move: -1 };
+    if (r === 'draw') return { score: 0, move: -1 };
+
+    var bestScore = player === 'O' ? -2 : 2;
+    var bestMove = -1;
+    for (var i = 0; i < 9; i++) {
+      if (b[i]) continue;
+      b[i] = player;
+      var s = search(b, player === 'O' ? 'X' : 'O').score;
+      b[i] = '';
+      if (player === 'O' ? s > bestScore : s < bestScore) { bestScore = s; bestMove = i; }
+    }
+    return { score: bestScore, move: bestMove };
+  }
+
+  function render() {
+    cells.forEach(function (c, i) {
+      c.textContent = board[i];
+      c.style.color = board[i] === 'X' ? '#5b8cff' : '#ff8f8f';
+    });
+  }
+
+  function finish(text, bad) {
+    over = true;
+    elMsg.className = bad ? 'msg bad' : 'msg';
+    elMsg.textContent = text;
+    elWins.textContent = wins; elLosses.textContent = losses; elDraws.textContent = draws;
+  }
+
+  function play(i) {
+    if (over || lock || board[i]) return;
+    board[i] = 'X';
+    render();
+
+    var r = result(board);
+    if (r === 'X') { wins++; finish('You win.', false); return; }
+    if (r === 'draw') { draws++; finish('Draw.', false); return; }
+
+    lock = true;
+    elMsg.textContent = 'Computer is thinking…';
+    setTimeout(function () {
+      var mv = search(board.slice(), 'O').move;
+      if (mv >= 0) board[mv] = 'O';
+      render();
+      lock = false;
+      var r2 = result(board);
+      if (r2 === 'O') { losses++; finish('Computer wins. Try again.', true); }
+      else if (r2 === 'draw') { draws++; finish('Draw.', false); }
+      else elMsg.textContent = 'Your move: X.';
+    }, 220);
+  }
+
+  function reset() {
+    board = ['', '', '', '', '', '', '', '', ''];
+    over = false; lock = false;
+    elMsg.className = 'msg';
+    elMsg.textContent = 'Your move: X.';
+    render();
+  }
+
+  cells = [];
+  for (var i = 0; i < 9; i++) {
+    (function (idx) {
+      var b = document.createElement('button');
+      b.setAttribute('aria-label', 'Square ' + (idx + 1));
+      b.addEventListener('click', function () { play(idx); });
+      wrap.appendChild(b);
+      cells.push(b);
+    })(i);
+  }
+
+  document.getElementById('restart').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

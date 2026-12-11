@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Match – Free Browser Games</title>
+<meta name="description" content="Play Memory Match in your browser. Turn two cards at a time and find all eight pairs.">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="ghead">
+  <a class="back" href="../index.html">← All games</a> · <a class="back" href="memory-guide.html">How to play</a>
+  <h1>Memory Match</h1>
+  <p class="hint">Turn two cards. If the signs match, the pair stays open. Find all eight pairs in as few moves as you can.</p>
+</header>
+<main class="stage">
+  <div class="hud"><span>Moves <b id="moves">0</b></span><span>Pairs <b id="pairs">0</b>/8</span><span>Best <b id="best">–</b></span></div>
+  <div id="cards"></div>
+  <div class="row"><button class="primary" id="restart">New game</button></div>
+  <p class="msg" id="msg">Click any card to start.</p>
+</main>
+<script>
+(function () {
+  var SIGNS = ['🍎', '🍋', '🍇', '🍒', '🥝', '🍑', '🌽', '🍄'];
+  var wrap = document.getElementById('cards');
+  var elMoves = document.getElementById('moves'), elPairs = document.getElementById('pairs');
+  var elBest = document.getElementById('best'), elMsg = document.getElementById('msg');
+  var first = null, second = null, lock = false, moves = 0, pairs = 0;
+
+  var best = null;
+  try { best = localStorage.getItem('memoryBest'); } catch (e) {}
+  if (best) elBest.textContent = best;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function reset() {
+    wrap.innerHTML = '';
+    first = null; second = null; lock = false; moves = 0; pairs = 0;
+    elMoves.textContent = '0'; elPairs.textContent = '0';
+    elMsg.className = 'msg'; elMsg.textContent = 'Click any card to start.';
+
+    var deck = shuffle(SIGNS.concat(SIGNS));
+    deck.forEach(function (sign) {
+      var b = document.createElement('button');
+      b.textContent = '';
+      b.dataset.sign = sign;
+      b.setAttribute('aria-label', 'Hidden card');
+      b.addEventListener('click', function () { flip(b); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function flip(card) {
+    if (lock || card.classList.contains('done') || card.classList.contains('open')) return;
+
+    card.textContent = card.dataset.sign;
+    card.classList.add('open');
+    card.setAttribute('aria-label', 'Card ' + card.dataset.sign);
+
+    if (!first) { first = card; return; }
+
+    second = card;
+    moves++;
+    elMoves.textContent = moves;
+
+    if (first.dataset.sign === second.dataset.sign) {
+      first.classList.add('done'); second.classList.add('done');
+      first.textContent = second.textContent = first.dataset.sign;
+      first = second = null;
+      pairs++;
+      elPairs.textContent = pairs;
+      if (pairs === 8) win();
+      return;
+    }
+
+    lock = true;
+    var a = first, b = second;
+    first = second = null;
+    setTimeout(function () {
+      a.textContent = ''; b.textContent = '';
+      a.classList.remove('open'); b.classList.remove('open');
+      a.setAttribute('aria-label', 'Hidden card'); b.setAttribute('aria-label', 'Hidden card');
+      lock = false;
+    }, 700);
+  }
+
+  function win() {
+    elMsg.className = 'msg';
+    elMsg.textContent = 'All pairs found in ' + moves + ' moves.';
+    if (!best || moves < parseInt(best, 10)) {
+      best = String(moves);
+      elBest.textContent = best;
+      try { localStorage.setItem('memoryBest', best); } catch (e) {}
+    }
+  }
+
+  document.getElementById('restart').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

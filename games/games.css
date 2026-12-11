@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1013;
+  --panel: #171a1f;
+  --line: #262a31;
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  --accent: #5b8cff;
+  --good: #3ecf8e;
+  --bad: #ff6b6b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.ghead { max-width: 680px; margin: 0 auto; padding: 26px 16px 0; }
+.ghead h1 { font-size: 1.5rem; margin: 12px 0 2px; }
+.ghead .back { font-size: 0.9rem; color: var(--muted); }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 0; text-align: center; }
+.stage { max-width: 680px; margin: 0 auto; padding: 16px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+canvas { background: #12151a; border: 1px solid var(--line); border-radius: 12px; max-width: 100%; touch-action: none; display: block; }
+.hud { display: flex; gap: 22px; font-size: 0.95rem; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+.hud b { color: var(--text); font-variant-numeric: tabular-nums; }
+button { font: inherit; padding: 9px 16px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.msg { min-height: 1.4em; color: var(--good); font-size: 0.95rem; text-align: center; margin: 0; }
+.msg.bad { color: var(--bad); }
+
+/* 2048 */
+#board { display: grid; grid-template-columns: repeat(4, 84px); gap: 10px; background: var(--panel); padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+#board div {
+  height: 84px; border-radius: 9px; display: grid; place-items: center;
+  font-weight: 700; font-size: 1.6rem; background: #20242b; color: #e8eaed;
+  font-variant-numeric: tabular-nums; transition: background 0.12s;
+}
+#board .v2 { background: #2b3038; }
+#board .v4 { background: #343a45; }
+#board .v8 { background: #3f5677; }
+#board .v16 { background: #46638c; }
+#board .v32 { background: #4f6f9f; }
+#board .v64 { background: #5b7cb5; }
+#board .v128 { background: #6f8ec4; color: #0e1013; }
+#board .v256 { background: #82a0ce; color: #0e1013; }
+#board .v512 { background: #96b3d8; color: #0e1013; }
+#board .v1024, #board .v2048 { background: #3ecf8e; color: #0e1013; }
+
+/* Memory */
+#cards { display: grid; grid-template-columns: repeat(4, 78px); gap: 10px; }
+#cards button { height: 78px; padding: 0; font-size: 1.9rem; background: var(--panel); border: 1px solid var(--line); }
+#cards button.open { background: #23304a; border-color: var(--accent); }
+#cards button.done { background: #1d3a2c; border-color: var(--good); opacity: 0.85; }
+
+/* Tic-tac-toe */
+#ttt { display: grid; grid-template-columns: repeat(3, 100px); gap: 8px; }
+#ttt button { height: 100px; padding: 0; font-size: 2.4rem; font-weight: 700; }
+
+/* Minesweeper */
+#mine { display: grid; grid-template-columns: repeat(9, 34px); gap: 4px; }
+#mine button { height: 34px; padding: 0; font-size: 0.95rem; font-weight: 700; border-radius: 6px; background: #23272e; }
+#mine button.open { background: #15181d; border-color: #2f343c; cursor: default; }
+#mine button.boom { background: #5a1f22; border-color: var(--bad); }
+#mine button.flag { background: #3a3220; border-color: #8a7433; }
+.n1 { color: #6fa8ff; } .n2 { color: #3ecf8e; } .n3 { color: #ff8f8f; } .n4 { color: #c58fff; } .n5plus { color: #ffd166; }
+/* Guides */
+.guide { align-items: stretch; max-width: 720px; }
+.guide h2 { font-size: 1.15rem; margin: 28px 0 6px; text-align: left; }
+.guide p, .guide li { color: #c3c7cd; }
+.guide ol, .guide ul { padding-left: 22px; margin: 6px 0; }
+.guide li { margin: 5px 0; }
+.guide .play { align-self: flex-start; background: var(--accent); color: #fff; padding: 9px 18px; border-radius: 9px; font-size: 0.95rem; }
+.guide .play:hover { text-decoration: none; filter: brightness(1.12); }
+.guide code { background: #1d2128; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 0.9em; }
+.guide .foot { margin-top: 30px; font-size: 0.9rem; color: var(--muted); }
+
+@media (max-width: 480px) {
+  #cards { grid-template-columns: repeat(4, 66px); }
+  #cards button { height: 66px; font-size: 1.6rem; }
+  #board { grid-template-columns: repeat(4, 64px); }
+  #board div { height: 64px; font-size: 1.3rem; }
+  #ttt { grid-template-columns: repeat(3, 84px); }
+  #ttt button { height: 84px; }
+}

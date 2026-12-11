@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Play Minesweeper – Rules and Tips</title>
+<meta name="description" content="Minesweeper rules for a 9 × 9 field with 10 mines: opening squares, flags, numbers, and safe logic patterns.">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="ghead">
+  <a class="back" href="../index.html">← All games</a>
+  <h1>How to Play Minesweeper</h1>
+  <p class="hint">A 9 × 9 field, ten mines, and only the first click is safe.</p>
+</header>
+<main class="stage guide">
+  <a class="play" href="minesweeper.html">Play Minesweeper →</a>
+
+  <h2>The goal</h2>
+  <p>Open every square that has no mine. Ten mines hide in an 81-square field. A number tells you how many mines touch that square. The first click is always safe: the field is built after it, with a clear area around your square.</p>
+
+  <h2>How to play</h2>
+  <ol>
+    <li>Left click a square to open it.</li>
+    <li>Right click a square to put a flag on it, and right click again to remove the flag. On a phone, press and hold a square for about half a second.</li>
+    <li>Read the numbers. A 1 means one mine touches that square, a 2 means two mines, and so on.</li>
+    <li>Opening a square with no number opens its neighbours too.</li>
+    <li>The timer starts at the first click. You win when all 71 safe squares are open.</li>
+  </ol>
+
+  <h2>Tips</h2>
+  <ul>
+    <li>Start near the middle. A square in the middle has eight neighbours, so it gives more information than a corner.</li>
+    <li>Use the 1-2-1 pattern: three numbers in a row like that usually mark a mine under each 1 and a clear square under the 2.</li>
+    <li>Think before you flag. A flag is a note to yourself, and a wrong flag hides a safe square.</li>
+    <li>Count the mines that are left. If ten are flagged and one is wrong, your reading of the field is wrong somewhere.</li>
+    <li>You win by opening safe squares, not by flagging mines. Flags are optional.</li>
+    <li>If you must guess, guess on an edge. An edge square has fewer neighbours and costs less if you are wrong.</li>
+  </ul>
+
+  <h2>Scoring</h2>
+  <p>There is no score, only the clock. A careful game is usually faster than a game with guesses, because a mine ends the round at once. The page shows your time and the number of flags you still have.</p>
+
+  <p class="foot"><a href="minesweeper.html">Play Minesweeper</a> · <a href="../index.html">All games</a></p>
+</main>
+</body>
+</html>

@@ -3,86 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily Brew Notes – Simple Coffee Guides</title>
-<meta name="description" content="Short, practical guides for brewing better coffee at home: pour over, French press and cold brew.">
-<!-- AdSense TODO: replace ca-pub-0000000000000000 with your publisher ID, then reload this page. -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000"
+<title>Free Browser Games – Play Online, No Download</title>
+<meta name="description" content="Play free browser games: Snake, Brick Breaker, Merge Tiles, Memory Match, Tunnel Bird, Tic-Tac-Toe, Minesweeper and a Unity WebGL demo. No download.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8626670061687086"
         crossorigin="anonymous"></script>
 <style>
-  :root { color-scheme: light dark; }
+  :root {
+    color-scheme: dark;
+    --bg: #0e1013; --panel: #171a1f; --line: #262a31;
+    --text: #e8eaed; --muted: #9aa0a6; --accent: #5b8cff;
+  }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.6;
-    color: #1c1c1e;
-    background: #fafafa;
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6;
   }
-  header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 20px; }
-  header { padding-top: 40px; padding-bottom: 8px; }
-  header h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.02em; }
-  header p { margin: 8px 0 0; color: #555; }
-  nav { margin-top: 18px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.95rem; }
-  nav a { color: #0b62d6; text-decoration: none; }
-  nav a:hover { text-decoration: underline; }
-  h2 { font-size: 1.25rem; margin-top: 40px; }
-  article { background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 18px 20px; margin-top: 16px; }
-  article h3 { margin: 0 0 6px; font-size: 1.05rem; }
-  article p { margin: 0; color: #444; }
-  .ad-slot { margin: 32px 0; min-height: 100px; display: flex; align-items: center; justify-content: center; border: 1px dashed #d0d0d0; border-radius: 10px; color: #888; font-size: 0.85rem; background: #fff; }
-  footer { margin-top: 56px; padding-bottom: 48px; color: #666; font-size: 0.875rem; border-top: 1px solid #e5e5e5; padding-top: 20px; }
-  footer a { color: #0b62d6; }
-  @media (prefers-color-scheme: dark) {
-    body { background: #111214; color: #e8e8ea; }
-    header p, footer, article p { color: #a1a1a6; }
-    article, .ad-slot { background: #1a1b1e; border-color: #2c2d31; }
-    footer { border-color: #2c2d31; }
-    nav a, footer a { color: #6fa8ff; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 44px 0 8px; }
+  h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+  header p { margin: 8px 0 0; color: var(--muted); max-width: 620px; }
+  nav { margin-top: 16px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.95rem; }
+  .tools { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  input[type="search"] {
+    flex: 1 1 220px; font: inherit; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
   }
+  input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chips button {
+    font: inherit; font-size: 0.9rem; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer;
+  }
+  .chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .grid { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card {
+    display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; color: var(--text); transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+  .card .icon { font-size: 1.7rem; line-height: 1; }
+  .card h3 { margin: 10px 0 4px; font-size: 1.05rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .tag { display: inline-block; margin-top: 10px; font-size: 0.75rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .empty { color: var(--muted); padding: 18px 0; }
+  .ad-slot {
+    margin: 34px 0; min-height: 100px; display: flex; align-items: center; justify-content: center;
+    border: 1px dashed #333842; border-radius: 12px; color: #6b7280; font-size: 0.85rem;
+  }
+  h2 { font-size: 1.3rem; margin: 40px 0 6px; }
+  .prose { color: #c3c7cd; max-width: 720px; }
+  .prose p { margin: 8px 0; }
+  .out { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .out a { font-size: 0.95rem; }
+  .out.guides { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 24px; }
+  .out.guides a { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  footer { margin-top: 56px; border-top: 1px solid var(--line); padding: 20px 0 56px; color: var(--muted); font-size: 0.9rem; }
+  footer a { color: var(--accent); }
 </style>
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8626670061687086"
-     crossorigin="anonymous"></script>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <h1>Free Browser Games</h1>
+    <p>Small games that load in your browser. No download, no sign-up, no install. They work on a phone too.</p>
+    <nav>
+      <a href="#games">All games</a>
+      <a href="#guides">Guides</a>
+      <a href="#about">About</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
 
-<header>
-  <h1>Daily Brew Notes</h1>
-  <p>Short, practical guides for better coffee at home.</p>
-  <nav>
-    <a href="#guides">Guides</a>
-    <a href="privacy.html">Privacy</a>
-  </nav>
-</header>
+  <main>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search games…" aria-label="Search games">
+      <div class="chips" id="chips">
+        <button data-cat="all" aria-pressed="true">All</button>
+        <button data-cat="arcade" aria-pressed="false">Arcade</button>
+        <button data-cat="puzzle" aria-pressed="false">Puzzle</button>
+        <button data-cat="board" aria-pressed="false">Board</button>
+        <button data-cat="3d" aria-pressed="false">3D</button>
+      </div>
+    </div>
 
-<main>
-  <div class="ad-slot">Ad space</div>
+    <h2 id="games">All games</h2>
+    <!-- Add a game card: copy this block into the grid, change the text and the link.
+         Slots live in games/slot-1/ to games/slot-6/. Copy a slot folder as a starting point.
+    <a class="card" href="games/slot-1/" data-tags="arcade your keywords">
+      <div class="icon">🎯</div>
+      <h3>Game name</h3>
+      <p>One short line about the game.</p>
+      <span class="tag">Arcade</span>
+    </a>
+    -->
+    <div class="grid" id="grid">
+      <a class="card" href="games/snake.html" data-tags="snake arcade">
+        <div class="icon">🐍</div>
+        <h3>Snake</h3>
+        <p>Eat the dots, grow longer, stay off the walls.</p>
+        <span class="tag">Arcade</span>
+      </a>
+      <a class="card" href="games/breakout.html" data-tags="breakout brick breaker arcade">
+        <div class="icon">🧱</div>
+        <h3>Brick Breaker</h3>
+        <p>Bounce the ball, clear the wall of bricks.</p>
+        <span class="tag">Arcade</span>
+      </a>
+      <a class="card" href="games/bird.html" data-tags="bird flappy tunnel arcade">
+        <div class="icon">🐤</div>
+        <h3>Tunnel Bird</h3>
+        <p>One button. Fly through the gaps.</p>
+        <span class="tag">Arcade</span>
+      </a>
+      <a class="card" href="games/merge.html" data-tags="2048 merge tiles numbers puzzle">
+        <div class="icon">🔢</div>
+        <h3>Merge Tiles</h3>
+        <p>Slide and join equal numbers. Reach 2048.</p>
+        <span class="tag">Puzzle</span>
+      </a>
+      <a class="card" href="games/memory.html" data-tags="memory match cards pairs puzzle">
+        <div class="icon">🃏</div>
+        <h3>Memory Match</h3>
+        <p>Find eight pairs in as few moves as you can.</p>
+        <span class="tag">Puzzle</span>
+      </a>
+      <a class="card" href="games/minesweeper.html" data-tags="minesweeper logic mines puzzle">
+        <div class="icon">💣</div>
+        <h3>Minesweeper</h3>
+        <p>Open the safe squares. Flag the ten mines.</p>
+        <span class="tag">Puzzle</span>
+      </a>
+      <a class="card" href="games/tictactoe.html" data-tags="tic tac toe board x o">
+        <div class="icon">⭕</div>
+        <h3>Tic-Tac-Toe</h3>
+        <p>Play X against the computer. It never blinks.</p>
+        <span class="tag">Board</span>
+      </a>
+      <a class="card" href="games/unity.html" data-tags="unity 3d remember webgl demo">
+        <div class="icon">🎮</div>
+        <h3>Remember</h3>
+        <p>A Unity WebGL game by Andres Martin.</p>
+        <span class="tag">3D</span>
+      </a>
+    </div>
+    <p class="empty" id="empty" hidden>No game matches that search.</p>
 
-  <h2 id="guides">Start here</h2>
+    <div class="ad-slot">Ad space</div>
 
-  <article>
-    <h3>Pour over: the basics</h3>
-    <p>Use 15 g of medium-ground coffee to 250 ml of water at about 93 °C. Wet the filter, add the coffee, then pour in small circles. Finish the pour in about two and a half minutes. If the brew tastes sour, grind finer. If it tastes bitter, grind coarser.</p>
-  </article>
+    <h2 id="guides">How to play – game guides</h2>
+    <div class="out guides">
+      <a href="games/snake-guide.html">Snake: controls, scoring, and how to survive</a>
+      <a href="games/breakout-guide.html">Brick Breaker: how to aim the ball</a>
+      <a href="games/bird-guide.html">Tunnel Bird: one button, steady timing</a>
+      <a href="games/merge-guide.html">Merge Tiles: the corner method for 2048</a>
+      <a href="games/memory-guide.html">Memory Match: how to remember more cards</a>
+      <a href="games/minesweeper-guide.html">Minesweeper: how to read the numbers</a>
+      <a href="games/tictactoe-guide.html">Tic-Tac-Toe: how to force a draw</a>
+      <a href="games/unity-guide.html">Remember: about the Unity game</a>
+    </div>
 
-  <article>
-    <h3>French press without the mud</h3>
-    <p>Use a coarse grind and a ratio of 1:15. Steep for four minutes, then press the plunger slowly. Pour all of the coffee out at once. If you leave it in the press, it keeps extracting and turns bitter.</p>
-  </article>
+    <h2 id="about">About this site</h2>
+    <div class="prose">
+      <p>I write these games myself as small, single-file pages. Each one opens fast, fits a phone screen, and keeps your best score in your own browser. If a page feels slow on an old laptop, close other tabs first — the browser games need a little memory.</p>
+      <p>The Unity demo in the 3D section is not mine. It runs from the maker's own site and the frame points there. Credit goes to the maker, as the MIT license asks.</p>
+    </div>
 
-  <article>
-    <h3>Cold brew for hot days</h3>
-    <p>Mix 100 g of coarse coffee with 1 litre of cold water. Leave it in the fridge for 16 hours, then filter it through a cloth or a paper filter. Drink it over ice, or dilute it with water or milk to taste.</p>
-  </article>
+    <h2>More free games on other sites</h2>
+    <div class="out">
+      <a href="https://itch.io/games/free/platform-html5" rel="noopener nofollow">itch.io – free HTML5 games</a>
+      <a href="https://itch.io/games/free/made-with-unity" rel="noopener nofollow">itch.io – free Unity games in the browser</a>
+      <a href="https://github.com/AndresMartinM/htmlGame" rel="noopener">htmlGame – open-source Unity WebGL example (MIT)</a>
+    </div>
+  </main>
 
-  <div class="ad-slot">Ad space</div>
+  <footer>
+    <p>© 2026 Free Browser Games · <a href="privacy.html">Privacy policy</a> · <a href="mailto:official.main.ipdcurrency@gmail.com">official.main.ipdcurrency@gmail.com</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('#chips button'));
+  var search = document.getElementById('search');
+  var empty = document.getElementById('empty');
+  var cat = 'all';
 
-  <h2>Why this site</h2>
-  <p>These notes come from my own kitchen tests. Each guide is short on purpose: one method, one ratio, and the small changes that fix a bad cup. If a guide does not work for your gear, the note at the end tells you what to change first.</p>
-</main>
+  function apply() {
+    var q = search.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var tags = card.dataset.tags + ' ' + card.querySelector('h3').textContent.toLowerCase();
+      var okCat = cat === 'all' || tags.indexOf(cat) !== -1;
+      var okText = !q || tags.indexOf(q) !== -1;
+      var show = okCat && okText;
+      card.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    empty.hidden = shown !== 0;
+  }
 
-<footer>
-  <p>© 2026 Daily Brew Notes · <a href="privacy.html">Privacy policy</a> · <a href="mailto:you@example.com">Contact</a></p>
-</footer>
-
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      cat = chip.dataset.cat;
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+      apply();
+    });
+  });
+  search.addEventListener('input', apply);
+})();
+</script>
 </body>
 </html>
