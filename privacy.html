@@ -14,7 +14,14 @@
   p, li { color: #c3c7cd; }
   a { color: var(--accent); }
   .back { font-size: 0.95rem; }
+  .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 20px; border-radius: 10px; border: 1px solid #333842; background: #22262d; color: var(--text); cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
+<!-- Google AdSense. The consent script runs first, so Google gets the visitor's choice. -->
+<script src="/consent.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8626670061687086"
+        crossorigin="anonymous"></script>
 </head>
 <body>
 <main>
@@ -25,9 +32,14 @@
   <p>This site has free browser games. It does not ask you to make an account and it does not collect your name or email address.</p>
 
   <h2>Advertising</h2>
-  <p>This site uses Google AdSense to show ads. Google and its partners use cookies to show ads based on your earlier visits to this site and other sites.</p>
+  <p>This site uses Google AdSense to show ads. If you accept ad cookies, Google and its partners use cookies to show ads based on your earlier visits to this site and other sites. If you reject, Google does not use those cookies to personalise ads for you. You may still see ads that are not based on your visits.</p>
+  <p>On your first visit, a message asks if you accept ad cookies. Your choice is saved in your own browser. You can change it at any time on this page or from the Ad settings link on each page.</p>
   <p>You can turn off personalised advertising in <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a>. You can also opt out of third-party vendor cookies at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>.</p>
   <p>For more on how Google uses data from sites that use its services, read <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google's partner sites policy</a>.</p>
+
+  <h2>Your ad choice</h2>
+  <p>If you accepted ad cookies, you can withdraw that choice here. If you rejected them, you can accept them here. The new choice replaces the old one. The site saves the choice in your browser under the name <code>adConsent</code>. It goes away when you clear site data.</p>
+  <p><button type="button" class="btn" data-consent-open>Change my ad choice</button></p>
 
   <h2>Saved scores</h2>
   <p>Some games keep your best score in your own browser, with the local storage feature. That number stays on your device. It is not sent to me, and you can delete it when you clear your browser data.</p>
